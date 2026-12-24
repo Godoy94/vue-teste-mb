@@ -1,78 +1,86 @@
-<template>
-  <h1>Seja Bem-vindo(a)</h1>
-  <div class="container">
-    <label>Endereço de e-mail</label>
-    <input type="text" v-model="email" />
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { PersonType, RegistrationFormData } from '../../types/registration';
+import { isStep1Valid, isValidEmail } from '../../utils/validators';
 
-    <div class="row">
-      <input
-        type="radio"
-        id="pf"
-        name="tipoPessoa"
-        value="PF"
-        v-model="tipoPessoa"
-        :checked="tipoPessoa === 'PF'"
-        @click="selectTipoPessoa('PF')"
-      />
-      <label for="pf">Pessoa Física</label>
-      <input
-        type="radio"
-        id="pj"
-        name="tipoPessoa"
-        value="PJ"
-        v-model="tipoPessoa"
-        :checked="tipoPessoa === 'PJ'"
-        @click="selectTipoPessoa('PJ')"
-      />
-      <label for="pj">Pessoa Jurídica</label>
-    </div>
-  </div>
+const props = defineProps<{
+  modelValue: RegistrationFormData;
+}>();
 
-  <div class="footer">
-    <ContinueButton
-      @click="goToNextStep"
-      :class="{ disabled: !isStepValid }"
-      :disabled="!isStepValid"
-    />
-  </div>
-</template>
+const emit = defineEmits<{
+  'update:modelValue': [value: RegistrationFormData];
+  continue: [];
+}>();
 
-<script>
-import ContinueButton from "../buttons/ContinueButton.vue";
-
-export default {
-  name: "Step1",
-  components: {
-    ContinueButton,
-  },
-  props: {
-    formData: Object,
-  },
-  data() {
-    const { email, tipoPessoa } = this.formData || {};
-    return {
-      email: email || "",
-      tipoPessoa: tipoPessoa || "",
-      currentStep: 1,
-    };
-  },
-  emits: ["continue"],
-  computed: {
-    isStepValid() {
-      const { email, tipoPessoa } = this;
-      return email.trim() !== "" && tipoPessoa.trim() !== "";
-    },
-  },
-  methods: {
-    goToNextStep() {
-      const { email, tipoPessoa } = this;
-      this.$emit("continue", { email, tipoPessoa });
-    },
-    selectTipoPessoa(tipo) {
-      this.tipoPessoa = this.tipoPessoa === tipo ? "" : tipo;
-    },
-  },
+const updateField = <K extends keyof RegistrationFormData>(
+  key: K,
+  value: RegistrationFormData[K],
+) => {
+  emit('update:modelValue', { ...props.modelValue, [key]: value });
 };
+
+const selectPersonType = (type: PersonType) => {
+  updateField('tipoPessoa', type);
+};
+
+const valid = computed(() => isStep1Valid(props.modelValue));
+const showEmailError = computed(
+  () => props.modelValue.email.trim().length > 0 && !isValidEmail(props.modelValue.email),
+);
 </script>
 
-<style scoped></style>
+<template>
+  <form class="step-form" @submit.prevent="valid && emit('continue')">
+    <h2>Seja bem-vindo(a)</h2>
+    <p class="step-desc">Informe seu e-mail e escolha o tipo de conta para iniciar seu cadastro.</p>
+
+    <div class="field-group">
+      <label for="step1-email">Endereço de e-mail</label>
+      <input
+        id="step1-email"
+        type="email"
+        placeholder="voce@exemplo.com.br"
+        :value="modelValue.email"
+        @input="updateField('email', ($event.target as HTMLInputElement).value)"
+      />
+      <span v-if="showEmailError" class="error-msg" role="alert">
+        Digite um endereço de e-mail válido.
+      </span>
+    </div>
+
+    <fieldset class="person-fieldset">
+      <legend>Tipo de cadastro</legend>
+      <div class="radio-cards">
+        <label class="radio-card" :class="{ selected: modelValue.tipoPessoa === 'PF' }">
+          <input
+            type="radio"
+            name="tipoPessoa"
+            value="PF"
+            :checked="modelValue.tipoPessoa === 'PF'"
+            @change="selectPersonType('PF')"
+          />
+          <strong>Pessoa Física</strong>
+          <span>Cadastro com CPF e data de nascimento</span>
+        </label>
+
+        <label class="radio-card" :class="{ selected: modelValue.tipoPessoa === 'PJ' }">
+          <input
+            type="radio"
+            name="tipoPessoa"
+            value="PJ"
+            :checked="modelValue.tipoPessoa === 'PJ'"
+            @change="selectPersonType('PJ')"
+          />
+          <strong>Pessoa Jurídica</strong>
+          <span>Cadastro empresarial com CNPJ e data de abertura</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="step-actions single">
+      <button type="submit" class="btn-primary" :disabled="!valid">
+        Continuar →
+      </button>
+    </div>
+  </form>
+</template>

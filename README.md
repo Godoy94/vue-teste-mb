@@ -1,38 +1,45 @@
-# Teste MB
+# Cadastro Multi-Etapas (Teste MB) — Vue 3.5 + Express
 
-Projeto desenvolvido para apresentar conhecimentos técnicos relacionados ao desenvolvimento web, com foco em HTML, CSS e JavaScript.
+Modernização do desafio técnico de cadastro em 4 etapas (`vue-teste-mb`) para **Vue 3.5.48**, **TypeScript** e **Vite** no `frontend/`, mantendo o servidor **Express** original intacto no `backend/` e adicionando validação, máscaras de CPF/CNPJ/telefone, indicador de força de senha, modo claro/escuro e fallback standalone quando a API local não estiver ativa.
 
-Esse projeto contém 2 diretórios:
-- 1 diretório fronted onde contém toda a camada visual da aplicação
-- 1 diretório backend onde contém a camada do servidor da aplicação
+![Preview do Cadastro MB](docs/screenshot.png)
 
-## Scripts Disponíveis
+## Funcionalidades
 
-No diretório frontend do projeto, você pode executar os seguintes comandos:
+- **Fluxo em 4 Etapas com Stepper Visual:**
+  1. **Boas-vindas:** e-mail validado e escolha entre **Pessoa Física (PF)** ou **Pessoa Jurídica (PJ)**.
+  2. **Identificação:** campos dinâmicos com máscaras automáticas de CPF, CNPJ e telefone.
+  3. **Senha de Acesso:** campo com mostrar/ocultar e medidor de força da senha.
+  4. **Revisão:** conferência e edição rápida antes do envio via `POST /registration`.
+- **Integração com Backend Express + Fallback Standalone:** envia para `http://localhost:3000/registration` quando o backend está ativo e faz simulação local validada caso o frontend seja executado isoladamente.
+- **Tema Claro e Escuro** e interface 100% em pt-BR.
 
-### `npm install`
+## Stack
 
-Instalas as dependências do projeto
+- **Frontend:** Vue 3.5.48 (`<script setup lang="ts">`), TypeScript, Vite, Vitest, `@vue/test-utils`, ESLint
+- **Backend:** Node.js + Express + CORS (`backend/server.js`)
+- **CI:** GitHub Actions em Node 22
 
-### `npm run serve`
+## Como Executar
 
-Executa o aplicativo no modo de desenvolvimento.<br />
-Abra [http://localhost:8080](http://localhost:8080) para visualizá-lo no navegador.
+### Frontend (Vue 3.5 + Vite)
 
-### `npm run build`
+```bash
+cd frontend
+npm install
+npm run dev      # servidor de desenvolvimento
+npm run lint     # verificação ESLint
+npm test         # testes unitários (Vitest + Vue Test Utils)
+npm run build    # build de produção em frontend/dist
+```
 
-Compila o aplicativo para produção na pasta `dist`.<br />
+### Backend (Express)
 
-### O build é necessário para rodar corretamente o backend da aplicação
+Após gerar o build do frontend (`frontend/dist`):
 
-### Dentro do diretório backend do projeto, execute os comandos:
-
-### `npm install`
-
-Instalas as dependências do projeto
-
-Após podemos iniciar o servidor com o comando: 
-
-### `node server.js`
-
-Ao acessar [http://localhost:3000/registration](http://localhost:3000/registration), voce poderá ver e interagir com o formulário. 
+```bash
+cd backend
+npm install
+node server.js
+# Acesse http://localhost:3000/registration
+```
